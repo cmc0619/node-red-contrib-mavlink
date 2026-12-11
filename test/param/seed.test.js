@@ -87,6 +87,15 @@ test('an unrecognised family is treated as unknown, not as a guess', () => {
   }
 });
 
+test('the PX4 seed uses the release definitions for manual override and per-receiver GPS', () => {
+  const px4 = defsFor({ firmware: 'px4' });
+  assert.equal(px4.get('MAN_OVERRIDE_SPD').type, 'MAV_PARAM_TYPE_REAL32');
+  assert.equal(px4.get('SENS_GPS0_DELAY').type, 'MAV_PARAM_TYPE_INT32');
+  for (const id of ['COM_RC_OVERRIDE', 'EKF2_GPS_DELAY', 'MAV_SIGN_CFG']) {
+    assert.equal(px4.has(id), false, `${id} was retired in PX4 1.18`);
+  }
+});
+
 test('PX4 has one document, so a family never narrows it', () => {
   const plain = defsFor({ firmware: 'px4' });
   assert.ok(plain.size > 0);

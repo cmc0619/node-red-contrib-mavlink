@@ -19,6 +19,24 @@ const { installEditorHelpers } = require('../helpers/editor-resource');
 
 const { makeDom, FakeElement, FakeDeferred } = require('../helpers/fake-dom');
 
+test('Vehicle suggests the PX4 seed source and preserves an operator URL', () => {
+  const { $, element } = makeDom({ '#node-config-input-firmware': 'px4' });
+  let vehicle;
+  const context = installEditorHelpers({
+    $,
+    RED: { nodes: { registerType(_name, definition) { vehicle = definition; } } },
+  });
+  const script = vehicleHtml.match(/<script type="text\/javascript">([\s\S]*?)<\/script>/)[1];
+  vm.runInNewContext(script, context);
+  vehicle.oneditprepare();
+  const url = element('#node-config-input-paramDefsUrl');
+  const px4 = require('../../seed/params-active.json').sources.find((s) => s.firmware === 'px4');
+  assert.equal(url.val(), px4.url);
+  url.val('https://example.test/parameters.xml');
+  element('#node-config-input-vehicleFamily').val('plane').trigger('change');
+  assert.equal(url.val(), 'https://example.test/parameters.xml');
+});
+
 test('Vehicle parameter Update is single-flight and restores both result states', () => {
   const start = vehicleHtml.indexOf("$('#mav-param-defs-update').on('click'");
   const end = vehicleHtml.indexOf('        loadLibrary(() =>', start);

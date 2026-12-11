@@ -6,6 +6,22 @@ config-node shapes and message contracts may still change without a major bump.
 
 ## [Unreleased]
 
+## [0.9.0] - Release candidate
+
+### Changed
+
+- The SITL lab pins PX4 v1.18.0 stable and ArduCopter 4.7.3. The optional
+  PX4 image includes the host resolver its startup script uses.
+- The bundled MAVLink XML comes from `mavlink/mavlink@3c74ee3`. Use **Rebuild
+  dialect** to apply the new definitions to an existing compiled profile.
+- **Breaking for `ualberta` users.** Upstream retired the dialect. Before
+  upgrading, switch any primary or additional `ualberta` selection to a
+  downloaded revision that contains it, or choose another supported dialect.
+- Refreshed all six ArduPilot parameter catalogs. The PX4 seed and Vehicle
+  Profile download now use the v1.18.0 parameter file, including
+  `MAN_OVERRIDE_SPD` and per-receiver GPS settings. Use **Update** on profiles
+  with previously downloaded definitions to refresh those overrides.
+
 ## [0.8.0] "Built, sent, accepted" - 2026-10-05
 
 From the review of 0.7.3, re-run on the SITL lab and in Node-RED 5.0.5 (PRs

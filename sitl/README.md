@@ -23,9 +23,9 @@ docker compose --profile sitl --profile nodered up -d --build
 ```
 
 ArduPilot uses the official prebuilt static SITL binary from
-`firmware.ardupilot.org/Copter/stable-4.7.0/SITL_x86_64_linux_gnu/arducopter`
-(~7 MB; image build is a download, not a waf compile). PX4 uses the official
-`px4io/px4-sitl` image directly (no local rebuild).
+`firmware.ardupilot.org/Copter/stable-4.7.3/SITL_x86_64_linux_gnu/arducopter`
+and matching Copter-4.7.3 defaults. Compose and the optional PX4 Dockerfile
+pin the official `px4io/px4-sitl` v1.18.0 stable image by digest.
 
 **Nested Docker note:** if `docker run` fails with overlay/whiteout errors, set
 `"storage-driver": "vfs"` in `/etc/docker/daemon.json` and restart the daemon (slower,
@@ -151,7 +151,7 @@ Entrypoints log `out=udp:<gateway-ip>:…` when `host-gateway` would otherwise p
 **14560** and sysid **21** on **14542** (re-checked after the gateway fallback).
 
 **ArduPilot:** image builds locally (`nrc-mavlink-ap-sitl:local`) by downloading the
-official Copter-4.7.0 static SITL binary plus `Tools/autotest/default_params/copter.parm`
+official Copter static SITL binary plus `Tools/autotest/default_params/copter.parm`
 (see `Dockerfile.ardupilot`). The entrypoint runs `/usr/local/bin/arducopter` with
 `--defaults /params/copter.parm,/params/ap-logging.parm` and
 `--serial0 udpclient:<gateway>:14550` (or `14540` for the companion). Without the

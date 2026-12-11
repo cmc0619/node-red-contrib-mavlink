@@ -56,8 +56,9 @@ test('entrypoint launches official prebuilt arducopter via udpclient', () => {
   );
 });
 
-test('Dockerfile downloads the pinned Copter-4.7.0 prebuilt binary', () => {
+test('Dockerfile downloads the pinned Copter-4.7.3 prebuilt binary', () => {
   const src = fs.readFileSync(DOCKERFILE, 'utf8');
+  assert.match(src, /^ARG ARDUPILOT_REF=Copter-4\.7\.3$/m);
   assert.match(
     src,
     /FROM --platform=linux\/amd64 ubuntu:22\.04/,
@@ -65,7 +66,7 @@ test('Dockerfile downloads the pinned Copter-4.7.0 prebuilt binary', () => {
   );
   assert.match(
     src,
-    /firmware\.ardupilot\.org\/Copter\/stable-4\.7\.0\/SITL_x86_64_linux_gnu\/arducopter/,
+    /firmware\.ardupilot\.org\/Copter\/stable-4\.7\.3\/SITL_x86_64_linux_gnu\/arducopter/,
     'must fetch the official static SITL binary'
   );
   assert.match(
@@ -80,8 +81,8 @@ test('Dockerfile downloads the pinned Copter-4.7.0 prebuilt binary', () => {
   );
   assert.match(
     src,
-    /raw\.githubusercontent\.com\/ArduPilot\/ardupilot\/Copter-4\.7\.0\/Tools\/autotest\/default_params\/copter\.parm/,
-    'must fetch Copter-4.7.0 autotest default params from the matching tag'
+    /raw\.githubusercontent\.com\/ArduPilot\/ardupilot\/Copter-4\.7\.3\/Tools\/autotest\/default_params\/copter\.parm/,
+    'must fetch Copter-4.7.3 autotest default params from the matching tag'
   );
   assert.match(
     src,

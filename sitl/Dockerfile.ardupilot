@@ -1,6 +1,5 @@
 # ArduCopter SITL for the node-red-contrib-mavlink lab.
-# Uses the official prebuilt static binary (same Copter-4.7.0 line DESIGN.md pins),
-# not a from-source waf build — ~7 MB download vs tens of minutes compiling.
+# Uses the official prebuilt static binary (~7 MB download).
 #
 # Build: docker build -f sitl/Dockerfile.ardupilot -t nrc-mavlink-ap-sitl:local sitl/
 
@@ -8,11 +7,11 @@
 # pull an aarch64 userspace and then fail with exec-format on arducopter.
 FROM --platform=linux/amd64 ubuntu:22.04
 
-ARG ARDUPILOT_SITL_URL=https://firmware.ardupilot.org/Copter/stable-4.7.0/SITL_x86_64_linux_gnu/arducopter
-ARG ARDUPILOT_REF=Copter-4.7.0
+ARG ARDUPILOT_SITL_URL=https://firmware.ardupilot.org/Copter/stable-4.7.3/SITL_x86_64_linux_gnu/arducopter
+ARG ARDUPILOT_REF=Copter-4.7.3
 # Same ref's autotest defaults — sim_vehicle used to load these; the bare
 # prebuilt binary does not, and without them ARM is DENIED (resultCode 4).
-ARG ARDUPILOT_COPTER_PARM_URL=https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-4.7.0/Tools/autotest/default_params/copter.parm
+ARG ARDUPILOT_COPTER_PARM_URL=https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-4.7.3/Tools/autotest/default_params/copter.parm
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC \
     USER=sitl \

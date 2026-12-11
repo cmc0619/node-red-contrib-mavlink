@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "SITL 04 Param defs (live)",
     "disabled": false,
-    "info": "Param read and set with parameter definition catalog. When the Vehicle Profile is deployed with a known vehicle family (copter/plane/rover/sub) and ArduPilot firmware, the Param node editor auto-fetches apm.pdef.json and shows param descriptions and enum values in the Param id datalist. PX4 requires a custom paramDefsUrl in the Vehicle Profile Advanced settings.",
+    "info": "Read, set and list parameters on a simulated ArduCopter. The Param editor searches the shipped definitions offline. To refresh a profile, open Vehicle Profile → Advanced and click Update beside Param defs URL.",
     "env": []
   },
   {
@@ -12,7 +12,7 @@
     "type": "comment",
     "z": "ex08-tab",
     "name": "Param read∕set with definition catalog",
-    "info": "This flow demonstrates:\n\n1. Param read (Send tier) — sends PARAM_REQUEST_READ for ARMING_OPTIONS; output 0 carries the sent request and the status result is sent (the Send tier does not wait for PARAM_VALUE).\n2. Param set (echo-confirm) — sets ARMING_OPTIONS=1 as MAV_PARAM_TYPE_INT32. Copter-4.7 removed ARMING_CHECK (PARAM_ERROR); ARMING_OPTIONS is the live bitmask stand-in. REAL32 encodes the wrong wire bits for int params.\n3. Param list (collect) — requests all params and collects them into one array on output 0.\n\nParameter definition catalog (DESIGN.md §4):\n• ArduPilot copter/plane/rover/sub: the editor fetches defs from\n  https://autotest.ardupilot.org/Parameters/<Vehicle>/apm.pdef.json automatically.\n• PX4 / custom firmware: set paramDefsUrl in the Vehicle Profile → Advanced.\n• Generic / unknown family: no auto-defs; the Param id field remains free-form text.\n\nWith defs loaded, the Param id input becomes a searchable datalist. Selecting a param\nshows its description, unit, and range inline. For params with discrete values (enums),\nthe Value field offers a datalist of named options when Action=Set.\n\nLaunch (single ArduCopter sysid 1):\n  sim_vehicle.py -v ArduCopter --out=udp:127.0.0.1:14550\n\nBind Connection 0.0.0.0:14550 → remote 127.0.0.1:14551. Defs fetch needs internet once at the bench; read/set/list needs the live vehicle.",
+    "info": "Run this example with ArduCopter SITL sysid 1 on UDP 14550. Deploy it on its own so no other flow occupies that port.\n\n1. Read ARMING_OPTIONS sends PARAM_REQUEST_READ. The Send tier reports transmission without waiting for a response.\n2. Set ARMING_OPTIONS=1 uses MAV_PARAM_TYPE_INT32 and waits for the echoed value.\n3. Collect full list requests all parameters and returns them as one array.\n\nThe Param editor searches names and descriptions in the shipped definitions. Select a parameter to see its units and bounds where available. For enumerated parameters, Set offers named choices.\n\nTo refresh just this profile, open Vehicle Profile → Advanced, check Param defs URL and click Update. The editor suggests an ArduPilot URL for a known family and a release-specific PX4 URL for all PX4 families. You can enter another source. Only Update needs access to that source. The live read, set and list operations need a running simulator.",
     "x": 210,
     "y": 40,
     "wires": []

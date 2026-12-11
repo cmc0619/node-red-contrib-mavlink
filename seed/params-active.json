@@ -1,56 +1,56 @@
 {
-  "file": "param-defs-2026-08-13-522aed3.seed.gz",
-  "stamp": "2026-08-13-522aed3",
-  "generatedAt": "2026-08-13T13:53:48.914Z",
+  "file": "param-defs-2026-12-11-82bc95c.seed.gz",
+  "stamp": "2026-12-11-82bc95c",
+  "generatedAt": "2026-12-11T23:02:33.509Z",
   "sources": [
     {
       "firmware": "ardupilot",
       "vehicle": "ArduCopter",
       "url": "https://autotest.ardupilot.org/Parameters/ArduCopter/apm.pdef.json",
-      "bytes": 2191155,
-      "parameters": 5740
+      "bytes": 2283698,
+      "parameters": 5857
     },
     {
       "firmware": "ardupilot",
       "vehicle": "ArduPlane",
       "url": "https://autotest.ardupilot.org/Parameters/ArduPlane/apm.pdef.json",
-      "bytes": 2252475,
-      "parameters": 5785
+      "bytes": 2355128,
+      "parameters": 5929
     },
     {
       "firmware": "ardupilot",
       "vehicle": "Rover",
       "url": "https://autotest.ardupilot.org/Parameters/Rover/apm.pdef.json",
-      "bytes": 2029749,
-      "parameters": 5493
+      "bytes": 2109804,
+      "parameters": 5586
     },
     {
       "firmware": "ardupilot",
       "vehicle": "ArduSub",
       "url": "https://autotest.ardupilot.org/Parameters/ArduSub/apm.pdef.json",
-      "bytes": 2181072,
-      "parameters": 5424
+      "bytes": 2264981,
+      "parameters": 5524
     },
     {
       "firmware": "ardupilot",
       "vehicle": "Blimp",
       "url": "https://autotest.ardupilot.org/Parameters/Blimp/apm.pdef.json",
-      "bytes": 1380292,
-      "parameters": 3127
+      "bytes": 1447807,
+      "parameters": 3197
     },
     {
       "firmware": "ardupilot",
       "vehicle": "AntennaTracker",
       "url": "https://autotest.ardupilot.org/Parameters/AntennaTracker/apm.pdef.json",
-      "bytes": 1461155,
-      "parameters": 3638
+      "bytes": 1539339,
+      "parameters": 3730
     },
     {
       "firmware": "px4",
       "vehicle": "",
-      "url": "https://artifacts.px4.io/Firmware/_general/parameters.xml",
-      "bytes": 765491,
-      "parameters": 1836
+      "url": "https://artifacts.px4.io/Firmware/v1.18.0/_general/parameters.xml",
+      "bytes": 800719,
+      "parameters": 1880
     }
   ]
 }
