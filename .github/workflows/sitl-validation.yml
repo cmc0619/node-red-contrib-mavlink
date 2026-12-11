@@ -1,0 +1,39 @@
+name: SITL 0.9.0 validation
+on:
+  push:
+    branches: [codex/sitl-0.9.0-validation]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.13.0
+      - run: npm ci --no-fund --no-audit
+      - name: Start simulator lab
+        working-directory: sitl
+        run: |
+          docker compose --profile sitl --profile nodered --profile tcp up -d --build
+          curl -fsS --retry 60 --retry-all-errors --retry-delay 3 http://127.0.0.1:1880/flows >/dev/null
+          docker compose --profile sitl --profile nodered --profile tcp ps
+      - name: Run full example suite
+        run: |
+          node sitl/run-example-suite.js --out /tmp/results.json
+          jq -c '.results[] | {file,status,reason,errors}' /tmp/results.json
+          jq -e '(.results | length)==44 and all(.results[]; .status=="PASS")' /tmp/results.json
+      - name: Diagnostic logs
+        if: failure()
+        run: |
+          docker ps -a
+          for service in nrc-nodered nrc-px4-11 nrc-ap-1; do docker logs --tail 80 "$service" 2>&1 || true; done
+          if test -f /tmp/results.json; then jq -c '.results[] | select(.status!="PASS")' /tmp/results.json; fi
+      - name: Shutdown
+        if: always()
+        working-directory: sitl
+        run: docker compose --profile sitl --profile nodered --profile tcp down
