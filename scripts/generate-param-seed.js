@@ -11,11 +11,9 @@
  *   seed/param-defs-YYYY-MM-DD-<hash>.seed.gz  → gunzip → JSON (see below)
  *
  * Upstream publishes one document per ArduPilot vehicle and one for PX4, and
- * each is stored here exactly as parsed. The six ArduPilot vehicles do overlap
- * almost completely — 6649 of 6827 ids are byte-identical across every vehicle
- * that has them — but hoisting the common ones into a shared table to save
- * ~670 KB gzipped buys nothing at this package size and costs a fold, an
- * unfold, and two shapes to reason about. Whole maps, no cleverness.
+ * each is stored here exactly as parsed. ArduPilot vehicles share many names
+ * but differ in bounds and enum choices. Whole maps preserve those differences
+ * without a second lookup or a merge on the read path.
  *
  *   {
  *     stamp, generatedAt, sources: [{firmware, vehicle, url, bytes}],
@@ -42,7 +40,8 @@ const ACTIVE_FILE = path.join(SEED_DIR, 'params-active.json');
 
 /**
  * Upstream sources. ArduPilot publishes one document per vehicle type; PX4
- * publishes a single `_general` document — and only its XML is uncompressed
+ * publishes a release-specific `_general` document. Match the Vehicle editor
+ * to the same release. Only the XML is uncompressed
  * (`parameters.json` exists solely as an `.xz`, which this project refuses by
  * name rather than decoding).
  */
@@ -53,7 +52,7 @@ const SOURCES = [
   { firmware: 'ardupilot', vehicle: 'ArduSub', url: 'https://autotest.ardupilot.org/Parameters/ArduSub/apm.pdef.json' },
   { firmware: 'ardupilot', vehicle: 'Blimp', url: 'https://autotest.ardupilot.org/Parameters/Blimp/apm.pdef.json' },
   { firmware: 'ardupilot', vehicle: 'AntennaTracker', url: 'https://autotest.ardupilot.org/Parameters/AntennaTracker/apm.pdef.json' },
-  { firmware: 'px4', vehicle: '', url: 'https://artifacts.px4.io/Firmware/_general/parameters.xml' },
+  { firmware: 'px4', vehicle: '', url: 'https://artifacts.px4.io/Firmware/v1.18.0/_general/parameters.xml' },
 ];
 
 /**

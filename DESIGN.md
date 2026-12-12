@@ -64,8 +64,8 @@ editor/runtime contract alignment.
 ## 14.6 – 14.18 Dialect metadata and seeds
 
 **14.6 The seed blob is the dialect authority.** ✔
-Shipped dialects come from `seed/mavlink-*.seed.gz` (pointer in `seed/active.json`;
-current stamp `2026-07-29-de1e078`). There is no free-text XML path/upload control and
+`seed/active.json` records the upstream commit and selects the shipped
+`seed/mavlink-*.seed.gz` file. There is no free-text XML path/upload control and
 nothing that resolves one; private XML becomes a profile through the userDir catalog.
 *Check:* `node -e "const {knownDialects,readManifest}=require('./lib/metadata/bundled'); console.log(readManifest().stamp, knownDialects().slice(0,3))"`.
 
@@ -140,18 +140,18 @@ keyed `address:port` (capped 100, junk-first then LRU eviction; TCP clears on
 ## 14.19 – 14.23 Parameter definitions (metadata)
 
 **14.19 Both firmwares publish parameter definitions at known URLs; the editor pre-fills them.** ✔
-ArduPilot: `https://autotest.ardupilot.org/Parameters/<Vehicle>/apm.pdef.json` (HTTP 200
-re-checked 2026-08-19). PX4: `https://artifacts.px4.io/Firmware/_general/parameters.xml`
-(same check). An ArduPilot profile whose vehicle family is `unknown` has no
-per-document URL (the union seed in 14.22 is names-only, not an Update source). The seed generator
-(`scripts/generate-param-seed.js`) fetches the known sources at build time; the shipped
-seed carries them all (see 14.22). At runtime the Vehicle Profile editor pre-fills
-`paramDefsUrl` only when a URL is known (named ArduPilot document or PX4); the operator
-can override that pre-fill for a different source. When none is known the field stays
-blank rather than inventing one. Clicking Update fetches from whichever URL is in the
-field.
-*Check:* `params-active.json` lists every source URL and count; change
-firmware/vehicle in the editor and watch the URL field update (or clear).
+ArduPilot publishes `https://autotest.ardupilot.org/Parameters/<Vehicle>/apm.pdef.json`.
+Both the editor and the seed generator use
+`https://artifacts.px4.io/Firmware/v1.18.0/_general/parameters.xml` for PX4.
+The unversioned URL still served the retired `MAV_SIGN_CFG` parameter and
+omitted `MAN_OVERRIDE_SPD` on 2026-12-11. An ArduPilot profile with an `unknown`
+vehicle family uses the local union in 14.22 and has no single URL to suggest.
+The seed generator (`scripts/generate-param-seed.js`) fetches the known sources
+at build time. The Vehicle Profile editor suggests a URL for each named
+ArduPilot document and for PX4. The operator can override that suggestion.
+Clicking Update fetches the URL currently in the field.
+*Check:* `seed/params-active.json` lists the source URLs and counts.
+Run `node --test test/nodes/param-defs-editor.test.js test/param/seed.test.js`.
 
 **14.20 The pdef URL is an update source, not a read path or cache key.** ✔ (holding-file name confined 2026-09-27, #516 9f43926e)
 Ordinary reads are local-only from a holding file keyed by Vehicle Profile ID. The file
@@ -176,8 +176,9 @@ The same id differs between stacks (`RC1_MIN`: PX4 `us` 800–1500; ArduPilot `P
 122 disagreed on `values`, 25 on `max`, 23 on `min` at measurement). So `unionSafe`
 drops `min`/`max`/`increment`/`values` and keeps only text; naming the vehicle family is
 what turns ranges and dropdowns on. `blimp` is a family; `generic` was renamed
-`unknown`. Current seed sizes (probe 2026-08-19): copter 5740, blimp 3127,
-antenna-tracker 3638, union/unknown 6848, px4 1836; no union entry carries `min`.
+`unknown`. The 2026-12-11 seed contains 5857 copter, 3197 blimp, 3730
+antenna-tracker and 1880 PX4 definitions. The ArduPilot union has 6982 names.
+No union entry carries `min`.
 A family-selection test must use a family-unique id (`ACRO_BAL_PITCH` discriminates).
 *Check:* the probe in `lib/param/seed.js` docs; `node --test test/param/seed.test.js`.
 
@@ -185,7 +186,7 @@ A family-selection test must use a family-unique id (`ACRO_BAL_PITCH` discrimina
 The Vehicle Profile — not the Connection's free-text name — decides which definitions
 you see, and two different correct answers (id absent from the catalog vs firmware that
 publishes no wire type) are indistinguishable from a broken feature without a label.
-`catalogLabel` ("PX4 · 1836 definitions (shipped seed)") is composed **in the route**,
+`catalogLabel` ("PX4 · 1880 definitions (shipped seed)") is composed **in the route**,
 because only the route knows which document actually answered after profile fallback.
 *Check:* `rg catalogLabel lib/vehicle nodes/mavlink-param.html`.
 

@@ -16,6 +16,16 @@ const { spawnSync } = require('node:child_process');
 
 const SCRIPT = path.join(__dirname, '../../sitl/scripts/entrypoint-px4.sh');
 
+test('Compose and the standalone image pin PX4 v1.18.0 and ship the host resolver', () => {
+  const compose = fs.readFileSync(path.join(__dirname, '../../sitl/docker-compose.yml'), 'utf8');
+  const dockerfile = fs.readFileSync(path.join(__dirname, '../../sitl/Dockerfile.px4'), 'utf8');
+  const image = 'px4io/px4-sitl@sha256:2d6aedd3dd89f238b08afc64bcbbcba9150e579549f342e405a8279a4a175c13';
+  assert.equal(compose.match(/^ {2}image: (px4io\/px4-sitl.*)$/m)[1], image);
+  assert.equal(dockerfile.match(/^ARG PX4_SITL_IMAGE=(.*)$/m)[1], image);
+  assert.ok(dockerfile.includes('scripts/resolve-out-host.sh /usr/local/bin/resolve-out-host.sh'));
+  assert.ok(compose.includes('./scripts/resolve-out-host.sh:/usr/local/bin/resolve-out-host.sh:ro'));
+});
+
 test('entrypoint rewrites early MAV_SYS_ID and asserts before commander start', () => {
   const src = fs.readFileSync(SCRIPT, 'utf8');
   assert.match(

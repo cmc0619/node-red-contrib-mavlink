@@ -1,9 +1,9 @@
 {
-  "file": "mavlink-2026-07-29-de1e078.seed.gz",
-  "stamp": "2026-07-29-de1e078",
+  "file": "mavlink-2026-12-11-3c74ee3.seed.gz",
+  "stamp": "2026-12-11-3c74ee3",
   "repo": "mavlink/mavlink",
-  "ref": "master",
-  "commit": "de1e078a3a7c53c9262a95b7417959a0f8bf4150",
-  "commitDate": "2026-07-21T23:58:06Z",
-  "fetchedAt": "2026-07-29T00:14:13.000Z"
+  "ref": "3c74ee39f7312995fab26d5ecbf9152c200788dc",
+  "commit": "3c74ee39f7312995fab26d5ecbf9152c200788dc",
+  "commitDate": "2026-12-07T09:34:08+01:00",
+  "fetchedAt": "2026-12-11T23:09:23.400Z"
 }

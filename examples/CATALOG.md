@@ -526,12 +526,12 @@ harness run order**, batched by `PROFILE.restart` so cold vehicle resets stay se
 ### sitl/04 — Live param defs labels
 
 - **File:** `examples/sitl/04-param-defs-live.json` · **Tab:** `SITL 04 Param defs (live)`
-- **Story:** Read and set parameters on a live ArduCopter with ArduPilot `apm.pdef.json`
-  definitions bound to the profile, so values render with units, ranges, and enum labels —
-  and request-list collects the full set.
-- **Nodes:** config triplet (Vehicle `paramDefsUrl`), `param` read/set(`confirm`)/
+- **Story:** Search the shipped definitions offline, read and set a parameter on
+  ArduCopter SITL, then collect the full parameter list.
+- **Nodes:** config triplet, `param` read/set(`confirm`)/
   request-list(`collect`), `inject`, `debug`.
-- **Config/launch:** single ArduCopter; defs fetch needs internet once at the bench.
+- **Config/launch:** single ArduCopter sysid 1. Use Vehicle Profile → Advanced →
+  Update only to download fresh definitions for this profile.
 
 ### sitl/05 — Companion ArduPilot (sysid 20)
 

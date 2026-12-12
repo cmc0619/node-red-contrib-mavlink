@@ -4,7 +4,7 @@ One stamped gzip blob plus a tiny pointer:
 
 ```text
 seed/active.json                              → { "file": "mavlink-YYYY-MM-DD-<sha>.seed.gz", "stamp": "…" }
-seed/mavlink-2026-07-29-de1e078.seed.gz       → gunzip → JSON (NOTICE, manifest, XML sources)
+seed/mavlink-2026-12-11-3c74ee3.seed.gz       → gunzip → JSON (NOTICE, manifest, XML sources)
 ```
 
 Runtime reads `active.json`, gunzips that file once, and compiles the dialects a
@@ -13,13 +13,21 @@ bundles: XML is ~10x smaller, because every bundle would otherwise embed its own
 of `common.xml`.
 
 Compiled dialects are cached under `<userDir>/mavlink/compiled/`. Nothing expires on
-its own — **Rebuild dialect** in the Vehicle editor is the only thing that replaces an
-entry, so a newer seed never silently changes a deployed profile.
+its own. Use **Rebuild dialect** in the Vehicle editor to clear the cache and
+recompile from the current seed on the next load.
 
-Regenerate:
+A seed selection must still exist in the current manifest, even if the compiled
+bundle is cached. Upstream removed `ualberta.xml`. Before upgrading, switch
+`ualberta` selections, including component dialects, to a previously downloaded
+catalog revision that contains the file. Check the profile's **Version** picker
+for dated revisions.
+
+PX4 v1.18.0 uses message 514 with a 54-byte payload and CRC_EXTRA 197.
+Upstream commit `a01db89` adds a field and changes the checksum, so this release
+uses the preceding MAVLink revision. To regenerate the same XML snapshot, run
 
 ```bash
-npm run generate-seed
+npm run generate-seed -- --ref 3c74ee39f7312995fab26d5ecbf9152c200788dc
 # or offline from a mavlink checkout:
 node scripts/generate-seed.js --source-dir /path/to/mavlink
 ```
@@ -38,7 +46,7 @@ The same shape, a second payload:
 
 ```text
 seed/params-active.json                       → { "file": "param-defs-YYYY-MM-DD-<hash>.seed.gz", "stamp": …, "sources": […] }
-seed/param-defs-2026-08-13-522aed3.seed.gz    → gunzip → JSON, firmware → vehicle → { ID: def }
+seed/param-defs-2026-12-11-82bc95c.seed.gz    → gunzip → JSON, firmware → vehicle → { ID: def }
 ```
 
 Runtime reads the pointer, gunzips once on first lookup, and keys on the Vehicle
@@ -50,15 +58,10 @@ generic vehicle gets the union of every document for that firmware: listing a
 parameter the vehicle lacks costs a failed read, while hiding one it has cannot
 be recovered from inside the editor.
 
-Each upstream document is stored exactly as parsed — no deduplication. The six
-ArduPilot vehicles do overlap almost entirely (6649 of 6827 ids are identical
-everywhere), but folding them would save ~670 KB gzipped at the cost of two
-shapes to reason about, and the package is not tight enough for that trade.
-
-The seed is a **baseline**, not an authority. A profile that has downloaded its
-own definitions overrides it id by id, because that download came from the
-firmware actually being flown. Nothing expires on its own — a newer seed arrives
-only with a new release.
+The seed preserves each vehicle document separately. A profile's downloaded
+definitions override the shipped values by parameter ID. To replace an older
+download, open **Vehicle Profile → Advanced**, check **Param defs URL**, and
+click **Update**. A package upgrade leaves these downloads in place.
 
 Regenerate:
 
@@ -66,6 +69,8 @@ Regenerate:
 npm run generate-param-seed
 ```
 
-Sources: ArduPilot's per-vehicle `apm.pdef.json` (autotest.ardupilot.org) and
-PX4's `parameters.xml` (artifacts.px4.io). PX4's `parameters.json` exists only
-as an `.xz` archive, which this project refuses by name rather than decoding.
+ArduPilot publishes per-vehicle `apm.pdef.json` files on autotest.ardupilot.org.
+The generator and the Vehicle editor use the same
+[PX4 v1.18.0 XML](https://artifacts.px4.io/Firmware/v1.18.0/_general/parameters.xml).
+When changing the target PX4 release, update both URLs before regenerating.
+The unversioned XML can lag the stable release.

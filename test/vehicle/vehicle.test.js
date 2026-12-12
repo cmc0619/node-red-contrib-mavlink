@@ -15,23 +15,20 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { resolveDialect } = require('../../lib/vehicle');
-const { seedSources, knownDialects } = require('../../lib/metadata/bundled');
-
-/* ---------- knownDialects ---------- */
-
-test('knownDialects returns seeded dialect names including the classic ten', () => {
-  const classic = [
-    'minimal', 'standard', 'common', 'ardupilotmega',
-    'uavionix', 'icarous', 'asluav', 'development', 'ualberta', 'storm32',
-  ];
-  const known = knownDialects();
-  for (const name of classic) {
-    assert.ok(known.includes(name), `missing seeded dialect ${name}`);
-  }
-  assert.ok(known.length >= classic.length);
-});
+const { seedSources } = require('../../lib/metadata/bundled');
+const { synthesizeWireClasses } = require('../../lib/connection/wire-classes');
 
 /* ---------- resolveDialect — seed ---------- */
+
+test('the PX4 profile matches the PX4 1.18.0 estimator sensor fusion status wire layout', () => {
+  const px4 = resolveDialect({ dialect: 'development', dialectRevision: 'seed', additionalDialects: '' });
+  // PX4 v1.18.0 pins mavlink/mavlink@f9cb1f9. A change to a base field of this
+  // development message changes CRC_EXTRA even if its name and id stay the same.
+  const status = synthesizeWireClasses(require('node-mavlink'), px4).find((cls) => cls.MSG_ID === 514);
+  assert.equal(status.MSG_NAME, 'ESTIMATOR_SENSOR_FUSION_STATUS');
+  assert.equal(status.MAGIC_NUMBER, 197);
+  assert.equal(status.PAYLOAD_LENGTH, 54);
+});
 
 test('resolveDialect seed + known name → returns DialectBundle', () => {
   const bundle = resolveDialect({ dialect: 'common', dialectRevision: 'seed', additionalDialects: '' });

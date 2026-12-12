@@ -25,7 +25,6 @@ const CORE = [
   'icarous',
   'asluav',
   'development',
-  'ualberta',
   'storm32',
 ];
 
@@ -43,8 +42,9 @@ test('seed ships as a stamp-named gzip blob pointed at by active.json', () => {
   assert.ok(manifest.dialects.length >= CORE.length);
 });
 
-test('knownDialects lists every seeded dialect, including the classic ten', () => {
+test('knownDialects lists the entire manifest and includes the core dialects', () => {
   const names = knownDialects();
+  assert.deepEqual(names, readManifest().dialects.map((d) => d.name).sort());
   for (const name of CORE) {
     assert.ok(names.includes(name), `missing ${name}`);
   }
@@ -52,16 +52,14 @@ test('knownDialects lists every seeded dialect, including the classic ten', () =
   assert.ok(names.includes('csairlink'));
 });
 
-test('seeded dialects load with real include files', () => {
-  for (const name of CORE) {
+test('every seeded dialect compiles with the include chain and messages in its manifest', () => {
+  for (const { name, entry, files, messageCount } of readManifest().dialects) {
     const bundle = loadBundled(name);
     assert.equal(bundle.dialect, name);
-    assert.ok(bundle.files.length >= 1);
-    assert.ok(
-      bundle.files[bundle.files.length - 1].toLowerCase().startsWith(name),
-      `${name} entry should be last in files`
-    );
-    assert.ok(Object.keys(bundle.messages).length > 0, `${name} has messages`);
+    assert.deepEqual(bundle.files, files, name);
+    assert.equal(bundle.files.at(-1), entry, `${name} entry should be last in files`);
+    assert.ok(messageCount > 0, `${name} has messages`);
+    assert.equal(Object.keys(bundle.messages).length, messageCount, name);
   }
 });
 
