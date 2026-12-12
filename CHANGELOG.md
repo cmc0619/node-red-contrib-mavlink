@@ -6,7 +6,7 @@ config-node shapes and message contracts may still change without a major bump.
 
 ## [Unreleased]
 
-## [0.9.0] - Release candidate
+## [0.9.0] - 2026-12-11
 
 ### Changed
 
