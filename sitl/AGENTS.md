@@ -34,10 +34,10 @@ cd sitl
 docker compose --profile sitl --profile nodered up -d --build
 ```
 
-- AP image (`nrc-mavlink-ap-sitl:local`): curls
-  `firmware.ardupilot.org/Copter/stable-4.7.0/SITL_x86_64_linux_gnu/arducopter`
-  (~7 MB) + `Tools/autotest/default_params/copter.parm`. **Pinned
-  `linux/amd64`** (binary is x86_64-only).
+- AP image (`nrc-mavlink-ap-sitl:local`): [Dockerfile.ardupilot](Dockerfile.ardupilot)
+  pins the official `linux/amd64` binary and its matching defaults. Compose mounts
+  [params/copter.parm](params/copter.parm) over the image copy. When updating
+  Copter, compare this file with the pinned tag's `Tools/autotest/default_params/copter.parm`.
 - PX4: official `px4io/px4-sitl` digest in `docker-compose.yml` (no local compile).
 - Node-RED: host network, editor `http://127.0.0.1:1880`, package bind-mounted
   from repo root via `nodered/install-and-start.sh`.

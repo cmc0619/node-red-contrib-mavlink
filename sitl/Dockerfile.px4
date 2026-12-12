@@ -14,6 +14,8 @@ COPY --chown=px4:px4 params/px4-logging.env /params/px4-logging.env
 RUN chmod +x /usr/local/bin/entrypoint-px4.sh
 
 USER px4
+ENV HOME=/home/px4
+WORKDIR ${HOME}
 ENV PX4_SIM_MODEL=sihsim_quadx \
     HEADLESS=1
 
