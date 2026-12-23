@@ -6,6 +6,18 @@ config-node shapes and message contracts may still change without a major bump.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-23
+
+### Changed
+
+- `mavlink-in` filters unknown IDs before copying frames. With **Show unknown
+  ids** enabled alongside a message filter, the node now copies selected
+  messages once and skips unrelated traffic. Each matching subscriber still
+  receives its own copy. (#555)
+- Reduced allocations during broadcasts, transfer retries and mission
+  downloads. Simplified outbound queue accounting and sequential fan-out
+  without changing delivery order or retry limits. (#554)
+
 ## [0.9.0] - 2026-12-11
 
 ### Changed
