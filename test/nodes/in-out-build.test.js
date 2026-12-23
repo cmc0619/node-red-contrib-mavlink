@@ -17,6 +17,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+const { SubscriptionRegistry } = require('../../lib/connection/subscriptions');
 const { shouldSuppress } = require('../../lib/delivery');
 
 // ---------------------------------------------------------------------------
@@ -144,30 +145,12 @@ function inConfig(overrides = {}) {
 /**
  * Build a connection stub with a controllable subscribe/send pair.
  *
- * The stub applies the subscription filter when delivering messages, mirroring
- * what `SubscriptionRegistry.dispatch` does in the real Connection (§7). This
- * means tests for mavlink-in's filter config exercise the actual filter the
- * node passes to `subscribe`, not just the node's internal handling.
- *
- * @returns {{ stub: object, sent: object[], subscribers: object[] }}
+ * Use the real registry so delivery counts include every matching subscription
+ * even when a handler drops its copy.
  */
 function makeConnectionStub() {
   const sent = [];
-  const subscribers = [];
-
-  /** Inline filter matching from SubscriptionRegistry (§7). */
-  function filterMatches(filter, decoded) {
-    if (filter.message !== undefined && filter.message !== decoded.name) return false;
-    if (filter.sysid !== undefined && filter.sysid !== decoded.sysid) return false;
-    if (filter.compid !== undefined && filter.compid !== decoded.compid) return false;
-    const to = decoded.fields;
-    if (filter.toSysid !== undefined && to.target_system !== 0
-      && to.target_system !== filter.toSysid) return false;
-    if (filter.toCompid !== undefined && to.target_component !== 0
-      && to.target_component !== filter.toCompid) return false;
-    return true;
-  }
-
+  const registry = new SubscriptionRegistry({ logger: { error: assert.fail } });
   const stub = {
     // Real connections always expose the frozen profile snapshot; `id` is the
     // profile node id the wire tier resolves for its dialect bundle.
@@ -179,14 +162,7 @@ function makeConnectionStub() {
       dialect: 'test',
       autopilot: 3,
     }),
-    subscribe(filter, handler) {
-      const entry = { filter: filter || {}, handler };
-      subscribers.push(entry);
-      return () => {
-        const idx = subscribers.indexOf(entry);
-        if (idx !== -1) subscribers.splice(idx, 1);
-      };
-    },
+    subscribe: registry.subscribe.bind(registry),
     send(message, opts) {
       // Real send() serialize-validates before enqueue (lib/connection/runtime.js),
       // throwing synchronously on a non-message; model that so a bad shape fails
@@ -196,17 +172,9 @@ function makeConnectionStub() {
       }
       sent.push({ message, opts });
     },
-    /**
-     * Deliver a decoded message to every subscriber whose filter matches.
-     * Mirrors SubscriptionRegistry.dispatch so tests are realistic.
-     */
-    _deliver(decoded) {
-      for (const { filter, handler } of subscribers) {
-        if (filterMatches(filter, decoded)) handler(decoded);
-      }
-    },
+    _deliver: registry.dispatch.bind(registry),
   };
-  return { stub, sent, subscribers };
+  return { stub, sent, subscribers: registry._subs };
 }
 
 // ---------------------------------------------------------------------------
@@ -303,7 +271,7 @@ test('mavlink-in: subscribes to the connection on construction', () => {
   const Constructor = RED._nodeTypes['mavlink-in'];
   const node = makeNodeInstance({ connection: 'conn-1' });
   Constructor.call(node, inConfig({ connection: 'conn-1' }));
-  assert.equal(subscribers.length, 1);
+  assert.equal(subscribers.size, 1);
 });
 
 test('mavlink-in: emits msg on matching inbound decoded message', () => {
@@ -482,7 +450,7 @@ test('mavlink-in: several message filters each deliver, once (#211)', () => {
 
   // One subscription per name, so a name can never match two filters and
   // deliver twice.
-  assert.equal(subscribers.length, 2, 'one subscription per configured name');
+  assert.equal(subscribers.size, 2, 'one subscription per configured name');
 
   stub._deliver({ name: 'GLOBAL_POSITION_INT', sysid: 1, compid: 1, fields: {}, trusted: true });
   assert.equal(node._sends.length, 0, 'an unlisted message is still dropped');
@@ -501,7 +469,7 @@ test('mavlink-in: an empty message list receives everything (#211)', () => {
   const node = makeNodeInstance({ connection: 'conn-1' });
   Constructor.call(node, inConfig({ connection: 'conn-1', messages: [] }));
 
-  assert.equal(subscribers.length, 1, 'one unfiltered subscription, not zero');
+  assert.equal(subscribers.size, 1, 'one unfiltered subscription, not zero');
   stub._deliver({ name: 'GLOBAL_POSITION_INT', sysid: 1, compid: 1, fields: {}, trusted: true });
   stub._deliver({ name: 'HEARTBEAT', sysid: 1, compid: 1, fields: {}, trusted: true });
   assert.equal(node._sends.length, 2, 'an empty list is the old blank filter: match all');
@@ -515,12 +483,12 @@ test('mavlink-in: close releases every subscription, not just the first (#211)',
   const Constructor = RED._nodeTypes['mavlink-in'];
   const node = makeNodeInstance({ connection: 'conn-1' });
   Constructor.call(node, inConfig({ connection: 'conn-1', messages: ['HEARTBEAT', 'ATTITUDE', 'SYS_STATUS'] }));
-  assert.equal(subscribers.length, 3);
+  assert.equal(subscribers.size, 3);
 
   // Holding N unsubscribes means the close path has to walk them; keeping only
   // the last would leave two subscribers dispatching into a torn-down node.
   for (const fn of node._handlers.close || []) fn();
-  assert.equal(subscribers.length, 0, 'every subscription is torn down');
+  assert.equal(subscribers.size, 0, 'every subscription is torn down');
 
   stub._deliver({ name: 'HEARTBEAT', sysid: 1, compid: 1, fields: {}, trusted: true });
   assert.equal(node._sends.length, 0, 'nothing is delivered after close');
@@ -618,9 +586,9 @@ test('mavlink-in: Show unknown ids reaches past a message-name filter', () => {
     connection: 'conn-1', messages: ['HEARTBEAT'], showUnknown: true,
   }));
 
-  stub._deliver({ name: 'UNKNOWN_441', sysid: 1, compid: 1, fields: { msgid: 441, payload: Buffer.alloc(2) }, trusted: true });
-  stub._deliver({ name: 'HEARTBEAT', sysid: 1, compid: 1, fields: { type: 6 }, trusted: true });
-  stub._deliver({ name: 'ATTITUDE', sysid: 1, compid: 1, fields: { roll: 0 }, trusted: true });
+  assert.equal(stub._deliver({ name: 'UNKNOWN_441', sysid: 1, compid: 1, fields: { msgid: 441, payload: Buffer.alloc(2) }, trusted: true }), 1);
+  assert.equal(stub._deliver({ name: 'HEARTBEAT', sysid: 1, compid: 1, fields: { type: 6 }, trusted: true }), 1);
+  assert.equal(stub._deliver({ name: 'ATTITUDE', sysid: 1, compid: 1, fields: { roll: 0 }, trusted: true }), 0);
 
   assert.deepEqual(
     node._sends.map((m) => m.topic),
@@ -762,7 +730,7 @@ test('mavlink-in: the editor validates the rate-limit shape; runtime trusts the 
   const node = makeNodeInstance({ connection: 'conn-1' });
   Constructor.call(node, inConfig({ connection: 'conn-1', rateLimit: 'ATTITUDE=fast, HEARTBEAT=0.001' }));
 
-  assert.equal(subscribers.length, 1, 'the node subscribes normally');
+  assert.equal(subscribers.size, 1, 'the node subscribes normally');
   stub._deliver({ name: 'ATTITUDE', sysid: 1, compid: 1, fields: { roll: 0.1 }, trusted: true });
   stub._deliver({ name: 'ATTITUDE', sysid: 1, compid: 1, fields: { roll: 0.2 }, trusted: true });
   stub._deliver({ name: 'HEARTBEAT', sysid: 1, compid: 1, fields: { type: 6 }, trusted: true });
@@ -892,9 +860,9 @@ test('mavlink-in: unsubscribes from the connection on close', () => {
   const node = makeNodeInstance({ connection: 'conn-1' });
   Constructor.call(node, inConfig({ connection: 'conn-1' }));
 
-  assert.equal(subscribers.length, 1);
+  assert.equal(subscribers.size, 1);
   node._close();
-  assert.equal(subscribers.length, 0, 'subscription should be removed on close');
+  assert.equal(subscribers.size, 0, 'subscription should be removed on close');
 });
 
 // ---------------------------------------------------------------------------
