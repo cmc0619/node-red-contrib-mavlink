@@ -24,6 +24,10 @@ Requires Node.js 20+ and Node-RED 4.0+.
 
 ## Nodes
 
+The [Gherkin scenarios and function guide](docs/gherkin/README.md)
+pair each node's inputs with the results to expect in a flow or on the wire.
+Start there when changing behavior or looking for a function to reuse.
+
 | Node | Role |
 |------|------|
 | `mavlink-local-identity` | Source sysid/compid, role preset, heartbeat, signing credential |
