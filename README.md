@@ -24,7 +24,7 @@ Requires Node.js 20+ and Node-RED 4.0+.
 
 ## Nodes
 
-The [Gherkin scenarios and function guide](docs/gherkin/README.md)
+The [Gherkin scenarios and function guide](https://github.com/cmc0619/node-red-contrib-mavlink/tree/main/docs/gherkin)
 pair each node's inputs with the results to expect in a flow or on the wire.
 Start there when changing behavior or looking for a function to reuse.
 

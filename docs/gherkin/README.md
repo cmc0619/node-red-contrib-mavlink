@@ -2,6 +2,8 @@
 
 Start with the question in the middle column. Each feature describes the input a user controls and the result they can observe in the editor, in a flow or on a test link. The last column points to the functions that already do the work.
 
+**Changing the editor?** Start with the [shared UI scenarios](editor.feature) and [editor function guide](editor.md). They cover choices, visibility, validation and what survives saving across all 16 nodes. See [screenshots](../screenshots/) for visual reference.
+
 | Node | What should happen? | Existing functions |
 | --- | --- | --- |
 | [Local Identity](mavlink-local-identity.feature) | Which sender appears on the link? | [Identity](configuration.md#local-identity) |

@@ -77,7 +77,7 @@ Feature: mavlink-system transfers onboard logs, files and vehicle configuration
     When the input bundle contains files rooted at "/cfg" with no subdirectories and one file "a.txt" encoded as "YWJj"
     And the vehicle accepts the restore
     Then the only uploaded file is "/copy/a.txt" containing "abc"
-    And Continue carries {"result":"succeeded","sections":{"files":{"files":1,"directories":0,"bytes":3}},"failed":{}}
+    And the Continue payload as JSON is {"result":"succeeded","sections":{"files":{"files":1,"directories":0,"bytes":3}}}
 
   Scenario: Preserve earlier writes on a partial restore
     Given Restore selects fence and rally
