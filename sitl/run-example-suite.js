@@ -579,6 +579,23 @@ function verdictFrom(profile, summary, log) {
       reason: 'TEMPORARILY_REJECTED retry path not observed',
     };
   }
+  if (expect === 'takeoff complete / altitude reached') {
+    // Output 0 of the takeoff node fires only when the altitude is reached.
+    const airborne = summary.debug.find(
+      (d) => d.tag === 'debug:airborne' && d.command === 'MAV_CMD_NAV_TAKEOFF' && d.result === 'accepted'
+    );
+    if (airborne) {
+      return { status: 'PASS', reason: `takeoff complete: ${airborne.detail}` };
+    }
+    const status = summary.debug.find((d) => d.tag === 'debug:takeoff status' && d.result);
+    if (status) {
+      return {
+        status: 'FAIL',
+        reason: `takeoff ${status.result}${status.detail ? `: ${status.detail}` : ''}`,
+      };
+    }
+    return { status: 'FAIL', reason: 'takeoff completion not observed' };
+  }
   if (/completion timeout/i.test(expect)) {
     // Must be the takeoff node's Complete-tier `timeout` — ack silence
     // (`unconfirmed`) on arm/GUIDED/takeoff is a different outcome and must not PASS.

@@ -142,10 +142,9 @@ const { isSpecializedPass } = require('../../sitl/lib/wait-until-ready');
 const { PROFILE, verdictFrom } = require('../../sitl/run-example-suite');
 
 test('real generic tail: first-ack PASS is not a specialized PASS (#254 P1)', () => {
-  // Example 01 the moment the arm acks, takeoff still climbing: exactly the
-  // snapshot that froze the run at 0.1 s.
-  const profile = PROFILE['20-completion-takeoff'];
-  assert.ok(profile, 'profile 01 exists');
+  // The first accepted command must not end the wait early.
+  const profile = PROFILE['36-mode-tables'];
+  assert.ok(profile, 'profile 36 exists');
   const summary = {
     debug: [{ tag: 'arm status', result: 'accepted', excerpt: "result: 'accepted'" }],
     errors: [],
@@ -157,6 +156,31 @@ test('real generic tail: first-ack PASS is not a specialized PASS (#254 P1)', ()
     false,
     'the gate must recognize the real generic reason — if this fails, the tail reason and the gate regex have drifted apart'
   );
+});
+
+test('20 requires the takeoff node completion output', () => {
+  const profile = PROFILE['20-completion-takeoff'];
+  const run = (...debug) => verdictFrom(profile, { debug, errors: [] }, '');
+  const arm = { tag: 'debug:arm status', command: 'MAV_CMD_COMPONENT_ARM_DISARM', result: 'accepted', excerpt: '' };
+  const stream = { tag: 'debug:stream status', command: 'MAV_CMD_SET_MESSAGE_INTERVAL', result: 'accepted', excerpt: '' };
+  const pending = run(arm, stream);
+  assert.equal(pending.status, 'FAIL');
+  assert.match(pending.reason, /takeoff completion not observed/);
+
+  const timeout = run(arm, stream, {
+    tag: 'debug:takeoff status', command: 'MAV_CMD_NAV_TAKEOFF', result: 'timeout',
+    detail: 'timeout: no position data', excerpt: '',
+  });
+  assert.equal(timeout.status, 'FAIL');
+  assert.match(timeout.reason, /no position data/);
+
+  const done = run(arm, stream, {
+    tag: 'debug:airborne', command: 'MAV_CMD_NAV_TAKEOFF', result: 'accepted',
+    detail: 'climb 9.2 m (rel)', excerpt: '',
+  });
+  assert.equal(done.status, 'PASS');
+  assert.match(done.reason, /climb 9\.2 m/);
+  assert.equal(isSpecializedPass(done), true);
 });
 
 test('real specialized PASS reasons never collide with the generic exclusion', () => {
