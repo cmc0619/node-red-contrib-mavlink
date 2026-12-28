@@ -4,7 +4,7 @@
     "type": "tab",
     "label": "SITL 20 Completion takeoff",
     "disabled": false,
-    "info": "GUIDED (confirm) → Arm (confirm) → Takeoff with completion-tier await on ArduPilot SITL sysid 1. Mode before arm: after a cold SITL boot, armed STABILIZE→GUIDED is often DENIED until GPS/EKF is ready; GUIDED while disarmed succeeds early. NAV_TAKEOFF is DENIED outside GUIDED. The takeoff node uses delivery=complete which waits for IN_PROGRESS then ACCEPTED.",
+    "info": "GUIDED (confirm) → Arm (confirm) → request GLOBAL_POSITION_INT at 10 Hz (confirm) → Takeoff with completion-tier await on ArduPilot SITL sysid 1. Mode before arm: after a cold SITL boot, armed STABILIZE→GUIDED is often DENIED until GPS/EKF is ready; GUIDED while disarmed succeeds early. NAV_TAKEOFF is DENIED outside GUIDED. The takeoff node uses delivery=complete which waits for IN_PROGRESS then ACCEPTED.",
     "env": []
   },
   {
@@ -12,7 +12,7 @@
     "type": "comment",
     "z": "ex06-tab",
     "name": "GUIDED, arm, then takeoff (completion tier)",
-    "info": "This flow targets sysid 1 (first ArduPilot SITL). Chain: DO_SET_MODE GUIDED (custom_mode 4, confirm) → arm (confirm) → NAV_TAKEOFF 10 m (complete). GUIDED before arm avoids cold-boot DENIED on armed mode change. Without GUIDED, ArduPilot returns MAV_RESULT_DENIED (resultCode 4) for takeoff.\n\nSet completionTimeout to at least 30 s; ArduPilot typically sends IN_PROGRESS within 2 s then ACCEPTED once the vehicle is airborne.\n\nConnection: bind 0.0.0.0:14550, remote 127.0.0.1:14551 for a local Copter SITL started with\n  sim_vehicle.py -v ArduCopter --out udp:127.0.0.1:14550",
+    "info": "This flow targets sysid 1 (first ArduPilot SITL). Chain: DO_SET_MODE GUIDED (custom_mode 4, confirm) → arm (confirm) → SET_MESSAGE_INTERVAL for GLOBAL_POSITION_INT at 10 Hz (confirm) → NAV_TAKEOFF 10 m (complete). GUIDED before arm avoids cold-boot DENIED on armed mode change. Without GUIDED, ArduPilot returns MAV_RESULT_DENIED (resultCode 4) for takeoff.\n\nSet completionTimeout to at least 30 s; ArduPilot typically sends IN_PROGRESS within 2 s then ACCEPTED once the vehicle is airborne.\n\nTakeoff completion reads altitude from GLOBAL_POSITION_INT, so the flow requests that stream before takeoff.\n\nConnection: bind 0.0.0.0:14550, remote 127.0.0.1:14551 for a local Copter SITL started with\n  sim_vehicle.py -v ArduCopter --out udp:127.0.0.1:14550",
     "x": 230,
     "y": 40,
     "wires": []
@@ -144,10 +144,43 @@
     "y": 160,
     "wires": [
       [
-        "ex06-takeoff"
+        "ex06-stream-gpi"
       ],
       [
         "ex06-arm-status"
+      ]
+    ],
+    "sendAs": "long",
+    "targetSystem": "",
+    "targetComponent": ""
+  },
+  {
+    "id": "ex06-stream-gpi",
+    "type": "mavlink-command",
+    "z": "ex06-tab",
+    "name": "Stream GPI 10 Hz",
+    "mode": "preset",
+    "preset": "set_message_interval",
+    "advancedCommand": "",
+    "delivery": "confirm",
+    "connection": "ex06-connection",
+    "timeoutMs": "10000",
+    "maxRetries": "3",
+    "unconfirmedContinue": false,
+    "completionTimeout": "30000",
+    "params": "{\"1\":33,\"2\":100000}",
+    "frame": "3",
+    "identity": "",
+    "dialect": "",
+    "vehicle": "",
+    "x": 800,
+    "y": 160,
+    "wires": [
+      [
+        "ex06-takeoff"
+      ],
+      [
+        "ex06-stream-status"
       ]
     ],
     "sendAs": "long",
@@ -173,7 +206,7 @@
     "identity": "",
     "dialect": "",
     "vehicle": "",
-    "x": 800,
+    "x": 1050,
     "y": 160,
     "wires": [
       [
@@ -200,7 +233,7 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 1020,
+    "x": 1280,
     "y": 160,
     "wires": []
   },
@@ -239,6 +272,23 @@
     "wires": []
   },
   {
+    "id": "ex06-stream-status",
+    "type": "debug",
+    "z": "ex06-tab",
+    "name": "stream status",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 800,
+    "y": 240,
+    "wires": []
+  },
+  {
     "id": "ex06-takeoff-status",
     "type": "debug",
     "z": "ex06-tab",
@@ -251,7 +301,7 @@
     "targetType": "full",
     "statusVal": "",
     "statusType": "auto",
-    "x": 800,
+    "x": 1050,
     "y": 240,
     "wires": []
   }

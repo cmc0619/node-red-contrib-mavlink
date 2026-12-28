@@ -650,8 +650,8 @@ harness run order**, batched by `PROFILE.restart` so cold vehicle resets stay se
 ### sitl/20 — Completion: IN_PROGRESS → ACCEPTED takeoff
 
 - **File:** `examples/sitl/20-completion-takeoff.json` · **Tab:** `SITL 20 Completion takeoff`
-- **Story:** GUIDED → arm → takeoff with `delivery: "complete"`; wait through
-  `IN_PROGRESS` for terminal `ACCEPTED` once at altitude.
+- **Story:** GUIDED → arm → request `GLOBAL_POSITION_INT` at 10 Hz → takeoff with
+  `delivery: "complete"`; wait until the reported altitude reaches the target.
 - **Nodes:** config triplet (AP sysid 1), `command` chain, `inject`, `debug`.
 - **Config/launch:** bind `14550`→`14551`; `completionTimeout ≥ 30000`. `restart: ap-1`.
 
